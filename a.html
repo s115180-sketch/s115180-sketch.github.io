@@ -3,202 +3,1486 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞蛋糕製作模擬器</title>
+  <title>雞蛋糕烤盤</title>
   <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: #fff8eb;
+      background: #fdf2dc;
       color: #3b2614;
       margin: 0;
-      padding: 24px;
-      display: flex;
-      justify-content: center;
-    }
-    .card {
-      background: #ffffff;
-      border: 2px solid #f3d299;
-      border-radius: 16px;
-      padding: 24px;
-      max-width: 520px;
-      width: 100%;
-      box-shadow: 0 8px 24px rgba(140, 92, 28, 0.08);
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 1.5rem;
-      color: #b85d00;
-    }
-    p.desc {
-      margin: 0 0 20px;
-      font-size: 0.95rem;
-      color: #6e4f32;
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    label {
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      font-size: 0.85rem;
-      font-weight: 600;
-      gap: 6px;
+      align-items: center;
+      min-height: 100vh;
     }
-    input {
-      padding: 8px 10px;
-      border: 1.5px solid #e2be82;
-      border-radius: 8px;
-      font-size: 1rem;
+    .header {
+      text-align: center;
+      margin-bottom: 12px;
+      width: 100%;
+      max-width: 660px;
     }
-    .btn-row {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 18px;
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      color: #9e4700;
     }
-    button {
-      flex: 1;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.2s ease;
-    }
-    button:active {
-      transform: scale(0.98);
-    }
-    #btn-batter {
-      background: #ffb703;
-      color: #2b1a06;
-    }
-    #btn-bake {
-      background: #fb8500;
-      color: #ffffff;
-    }
-    .stats {
-      background: #fff3dc;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 0.92rem;
+    .stats-bar {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      background: #fff8eb;
+      border: 2px solid #ecd09e;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
     }
-    pre#log {
-      background: #231910;
-      color: #ffe8b8;
-      padding: 14px;
+    .stats-bar button {
+      background: #ffe0a3;
+      border: 1.5px solid #d9a752;
+      color: #4f2f08;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stats-bar button:active {
+      transform: scale(0.95);
+    }
+
+    /* 客人多品項點餐區 */
+    .order-board {
+      width: 100%;
+      max-width: 660px;
+      background: #fffdf7;
+      border: 2.5px solid #f0b35e;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(180, 100, 12, 0.08);
+    }
+    .order-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+    }
+    .customer-avatar {
+      font-size: 2rem;
+      background: #fff0d1;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid #ebd09e;
+      margin-top: 2px;
+    }
+    .order-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .order-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #8c4d00;
+    }
+    .order-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .order-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffefc7;
+      border: 1.5px solid #e6b85c;
+      color: #5c3100;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: all 0.2s ease;
+    }
+    .order-item.done {
+      background: #e6f4ea;
+      border-color: #66bb6a;
+      color: #2e7d32;
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+    .order-item-badge {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 1px 6px;
+      font-size: 0.74rem;
+      color: #b85d00;
+      border: 1px solid #e6c68a;
+    }
+    .order-item.done .order-item-badge {
+      color: #2e7d32;
+      border-color: #81c784;
+    }
+    .order-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .order-score {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #2e7d32;
+    }
+    .btn-skip-order {
+      background: #f7ead1;
+      border: 1px solid #d4b483;
+      color: #5c3b14;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* 上方操作區：麵糊量杯 + 配料工具列 */
+    .workspace-top {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 660px;
+      margin-bottom: 14px;
+      align-items: stretch;
+    }
+
+    /* 麵糊量杯 */
+    .batter-cup-card {
+      background: #ffffff;
+      border: 2.5px solid #e2be82;
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 106px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 12px rgba(120, 72, 16, 0.06);
+    }
+    .batter-cup-card.active {
+      border-color: #b85d00;
+      background: #fff4d1;
+      box-shadow: 0 4px 14px rgba(251, 133, 0, 0.3);
+      transform: translateY(-2px);
+    }
+    .cup-visual {
+      width: 56px;
+      height: 68px;
+      border: 3px solid #7a5c3c;
+      border-top: none;
+      border-radius: 4px 4px 16px 16px;
+      position: relative;
+      background: rgba(255, 255, 255, 0.8);
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .cup-liquid {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #fff6c2 0%, #f5d87e 100%);
+      transition: height 0.25s ease;
+    }
+    .cup-liquid::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: #fffbe0;
+      border-radius: 50%;
+    }
+    .cup-marks {
+      position: absolute;
+      right: 4px;
+      top: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .cup-marks span {
+      display: block;
+      width: 10px;
+      height: 2px;
+      background: rgba(122, 92, 60, 0.55);
+    }
+    .cup-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #5a340b;
+    }
+    .cup-pct {
+      font-size: 0.72rem;
+      color: #9e4700;
+      font-weight: 700;
+    }
+
+    /* 配料與翻面工具列：4 欄 x 2 列 */
+    .toolbar {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 16px;
+      border: 2px solid #ecd09e;
+      box-shadow: 0 4px 12px rgba(120, 72, 16, 0.06);
+    }
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 3px;
+      border-radius: 12px;
+      border: 2px solid #e5d2b3;
+      background: #fffaf0;
+      color: #4a3016;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .tool-btn svg {
+      width: 28px;
+      height: 28px;
+      margin-bottom: 2px;
+    }
+    .tool-btn:hover {
+      background: #ffefc7;
+    }
+    .tool-btn.active {
+      background: #ffb703;
+      border-color: #b85d00;
+      color: #2b1400;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(251, 133, 0, 0.25);
+    }
+
+    /* 鐵製烤盤 */
+    .grill {
+      background: linear-gradient(145deg, #3c3a38, #262422);
+      border: 6px solid #1a1817;
+      border-radius: 24px;
+      padding: 18px;
+      width: 100%;
+      max-width: 660px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.15);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      perspective: 900px;
+    }
+    .mold {
+      aspect-ratio: 1 / 1.16;
+      background: radial-gradient(circle at 35% 30%, #4d4945, #2b2826);
+      border-radius: 50% 50% 46% 46%;
+      border: 4px solid #1f1d1b;
+      box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(255, 255, 255, 0.08);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.1s ease;
+    }
+    .mold:active {
+      transform: scale(0.95);
+    }
+
+    /* 倒麵糊水柱動畫 */
+    .pour-stream {
+      position: absolute;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 0;
+      background: linear-gradient(90deg, #fffbe0, #f4d67c, #fffbe0);
+      border-radius: 0 0 10px 10px;
+      z-index: 12;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pour-stream.pouring {
+      animation: pourAnim 0.45s ease-out forwards;
+    }
+    @keyframes pourAnim {
+      0% { height: 0; opacity: 1; top: -10%; }
+      40% { height: 75%; opacity: 1; top: 0%; }
+      100% { height: 0; opacity: 0; top: 55%; }
+    }
+
+    .cake-body {
+      width: 88%;
+      height: 88%;
+      border-radius: 50% 50% 46% 46%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.5s ease, transform 0.25s ease, box-shadow 0.4s ease;
+      opacity: 0;
+      transform: scale(0.5);
+      transform-style: preserve-3d;
+    }
+    .mold.has-batter .cake-body {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 輕巧翻面動畫：只翻半圈 180° */
+    .cake-body.flipping {
+      animation: flipCakeAnim 0.48s cubic-bezier(0.32, 0.08, 0.28, 1) forwards;
+    }
+    @keyframes flipCakeAnim {
+      0% {
+        transform: scale(1) translateY(0) rotateY(0deg);
+      }
+      45% {
+        transform: scale(1.12) translateY(-14px) rotateY(90deg);
+        box-shadow: 0 14px 18px rgba(0, 0, 0, 0.4);
+      }
+      100% {
+        transform: scale(1) translateY(0) rotateY(180deg);
+      }
+    }
+
+    /* 翻面後：完全蓋住內餡，並加上立體烘烤紋理與高光 */
+    .cake-body.is-flipped .filling-layer {
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .cake-body.is-flipped .batter-cover {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .cake-body.is-flipped.stage-half {
+      background: radial-gradient(circle at 32% 28%, #fff0a8 0%, #f0be52 60%, #d49326 100%);
+    }
+    .cake-body.is-flipped.stage-perfect {
+      background: radial-gradient(circle at 32% 28%, #ffdc73 0%, #de861b 68%, #b35f09 100%);
+    }
+    .cake-body.is-flipped.stage-burnt {
+      background: radial-gradient(circle at 32% 28%, #5e391f 0%, #2b180c 72%, #170c05 100%);
+    }
+
+    .stage-raw {
+      background: radial-gradient(circle at 35% 30%, #fffbe0, #f5e2a3);
+      box-shadow: inset 0 -4px 8px rgba(180, 140, 60, 0.25);
+    }
+    .stage-half {
+      background: radial-gradient(circle at 35% 30%, #ffe68f, #e8b343);
+      box-shadow: inset 0 -4px 10px rgba(168, 102, 16, 0.35);
+    }
+    .stage-perfect {
+      background: radial-gradient(circle at 35% 30%, #ffd266, #d47a15);
+      box-shadow: inset 0 -5px 12px rgba(120, 56, 4, 0.45), 0 0 12px rgba(255, 196, 77, 0.45);
+    }
+    .stage-burnt {
+      background: radial-gradient(circle at 35% 30%, #6b4326, #29180d);
+      box-shadow: inset 0 -5px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    /* 配料顯示圖層：每一層餡料獨立疊加，有明確前後層次 */
+    .filling-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.2s ease;
+    }
+    .filling-stack-item {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    /* 第二層麵糊覆蓋層 */
+    .batter-cover {
+      position: absolute;
+      inset: 0;
+      border-radius: 50% 50% 46% 46%;
+      background: radial-gradient(circle at 38% 32%, rgba(255, 250, 222, 0.92) 0%, rgba(247, 225, 152, 0.85) 70%, rgba(235, 198, 104, 0.82) 100%);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.3s ease, transform 0.3s ease, background 0.4s ease;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .cake-body.has-cover .batter-cover {
+      opacity: 0.72;
+      transform: scale(1);
+    }
+    .cake-body.has-cover.stage-half .batter-cover {
+      background: radial-gradient(circle at 38% 32%, rgba(255, 232, 148, 0.86) 0%, rgba(232, 179, 67, 0.8) 100%);
+    }
+    .cake-body.has-cover.stage-perfect .batter-cover {
+      background: radial-gradient(circle at 38% 32%, rgba(255, 210, 102, 0.84) 0%, rgba(212, 122, 21, 0.78) 100%);
+    }
+    .cake-body.has-cover.stage-burnt .batter-cover {
+      background: radial-gradient(circle at 38% 32%, rgba(107, 67, 38, 0.88) 0%, rgba(41, 24, 13, 0.9) 100%);
+    }
+
+    /* 翻面後表皮完全不透明，蓋住所有內餡 */
+    .cake-body.is-flipped .batter-cover {
+      opacity: 1 !important;
+      background: radial-gradient(circle at 32% 28%, rgba(255, 245, 200, 0.28) 0%, rgba(0, 0, 0, 0) 58%),
+                  radial-gradient(circle at 35% 30%, #ffe68f, #e8b343);
+      box-shadow: inset 0 -6px 14px rgba(130, 70, 10, 0.35), inset 0 4px 10px rgba(255, 248, 210, 0.45);
+    }
+    .cake-body.is-flipped.stage-perfect .batter-cover {
+      background: radial-gradient(circle at 32% 28%, rgba(255, 238, 170, 0.35) 0%, rgba(0, 0, 0, 0) 58%),
+                  radial-gradient(circle at 35% 30%, #ffd266, #d47a15);
+      box-shadow: inset 0 -6px 14px rgba(120, 56, 4, 0.5), inset 0 4px 10px rgba(255, 235, 165, 0.45);
+    }
+    .cake-body.is-flipped.stage-burnt .batter-cover {
+      background: radial-gradient(circle at 35% 30%, #6b4326, #29180d);
+      box-shadow: inset 0 -6px 14px rgba(0, 0, 0, 0.72);
+    }
+
+    /* 流動感配料（卡士達、巧克力、起司、抹茶醬） */
+    .ooze-blob {
+      position: relative;
+      border-radius: 55% 45% 60% 40% / 50% 60% 40% 50%;
+      animation: oozeWobble 2.8s ease-in-out infinite alternate;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+    }
+    .ooze-custard {
+      width: 58%;
+      height: 52%;
+      background: radial-gradient(circle at 35% 30%, #fff4a8 0%, #ffd242 65%, #e6a800 100%);
+      box-shadow: inset 0 -3px 6px rgba(180, 120, 0, 0.35);
+    }
+    .ooze-choco {
+      width: 56%;
+      height: 50%;
+      background: radial-gradient(circle at 35% 30%, #7c4a2e 0%, #4b2814 60%, #2d1609 100%);
+      box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+    }
+    .ooze-cheese {
+      width: 60%;
+      height: 48%;
+      background: radial-gradient(circle at 35% 30%, #ffea78 0%, #ffbc1f 62%, #d98200 100%);
+      box-shadow: inset 0 -3px 6px rgba(180, 96, 0, 0.35);
+    }
+    .ooze-matcha {
+      width: 58%;
+      height: 50%;
+      background: radial-gradient(circle at 35% 30%, #b5e080 0%, #6ba336 62%, #3f6b18 100%);
+      box-shadow: inset 0 -3px 6px rgba(32, 62, 10, 0.4);
+    }
+    .ooze-drip {
+      position: absolute;
+      bottom: -8px;
+      width: 12px;
+      height: 16px;
+      border-radius: 0 0 50% 50%;
+      animation: dripStretch 2.2s ease-in-out infinite alternate;
+    }
+    .ooze-custard .ooze-drip { left: 30%; background: #f5bf1f; }
+    .ooze-custard .ooze-drip:nth-child(2) { left: 62%; height: 12px; animation-delay: 0.7s; }
+    .ooze-choco .ooze-drip { left: 25%; background: #3d1f0e; }
+    .ooze-choco .ooze-drip:nth-child(2) { left: 58%; height: 14px; animation-delay: 0.5s; }
+    .ooze-cheese .ooze-drip { left: 22%; background: #f2a000; width: 14px; }
+    .ooze-cheese .ooze-drip:nth-child(2) { left: 58%; height: 16px; animation-delay: 0.4s; }
+    .ooze-matcha .ooze-drip { left: 28%; background: #5a8c28; }
+    .ooze-matcha .ooze-drip:nth-child(2) { left: 60%; height: 15px; animation-delay: 0.6s; }
+
+    @keyframes oozeWobble {
+      0% { transform: scale(1, 0.96) rotate(-2deg); border-radius: 54% 46% 58% 42% / 48% 58% 42% 52%; }
+      50% { transform: scale(1.06, 1.02) rotate(1deg); border-radius: 46% 54% 48% 52% / 56% 46% 54% 44%; }
+      100% { transform: scale(0.98, 1.05) rotate(2deg); border-radius: 58% 42% 52% 48% / 50% 55% 45% 50%; }
+    }
+    @keyframes dripStretch {
+      0% { height: 10px; }
+      100% { height: 22px; }
+    }
+
+    /* 綿密紅豆沙泥 */
+    .paste-redbean {
+      position: relative;
+      width: 58%;
+      height: 50%;
+      background: radial-gradient(circle at 38% 32%, #9e3d3d 0%, #732323 68%, #4d1313 100%);
+      border-radius: 50% 48% 52% 50% / 52% 48% 52% 48%;
+      box-shadow: inset 0 3px 6px rgba(255, 200, 200, 0.2), inset 0 -4px 8px rgba(40, 8, 8, 0.55), 0 3px 5px rgba(0,0,0,0.3);
+    }
+
+    /* OREO 餅乾碎（純黑可可餅乾，無白色內餡，份量加倍、不規則隨機撒落） */
+    .scatter-layer {
+      position: relative;
+      width: 84%;
+      height: 76%;
+    }
+    .oreo-crumb {
+      position: absolute;
+      background: #232024;
+      border-radius: 2px 4px 3px 2px;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 黑糖珍珠（份量加倍、不規則隨機散布） */
+    .boba-pearl {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #6b4c3b 0%, #26160e 58%, #0d0704 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    .boba-pearl::after {
+      content: "";
+      position: absolute;
+      top: 22%;
+      left: 22%;
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .face-hint {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #3b2208;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 2px 8px;
       border-radius: 10px;
-      min-height: 150px;
-      max-height: 240px;
-      overflow-y: auto;
-      font-size: 0.88rem;
-      line-height: 1.5;
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+      pointer-events: none;
+      display: none;
+    }
+    .mold.has-batter .face-hint {
+      display: block;
+    }
+    .mold-label {
+      color: #a89f96;
+      font-size: 0.78rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .progress-ring {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 6px;
+      background: #ffb703;
+      width: 0%;
+      transition: width 0.25s linear, background-color 0.2s ease;
+    }
+
+    .toast {
+      margin-top: 14px;
+      min-height: 24px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #9e4700;
+      text-align: center;
+      max-width: 660px;
+    }
+
+    /* 成品展示盤區域 */
+    .showcase-section {
+      width: 100%;
+      max-width: 660px;
+      margin-top: 18px;
+      background: #ffffff;
+      border: 2.5px solid #ecd09e;
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 18px rgba(120, 72, 16, 0.08);
+    }
+    .showcase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .showcase-header h2 {
       margin: 0;
-      white-space: pre-wrap;
+      font-size: 1.05rem;
+      color: #8c4000;
+    }
+    .showcase-header button {
+      background: #fff3dc;
+      border: 1.5px solid #d9a752;
+      color: #6b3d08;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .showcase-plate {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-height: 92px;
+      padding: 10px;
+      background: #fff9f0;
+      border-radius: 14px;
+      border: 2px dashed #e5c690;
+      align-items: center;
+    }
+    .showcase-empty {
+      width: 100%;
+      text-align: center;
+      color: #a38662;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .finished-card {
+      width: 118px;
+      background: #ffffff;
+      border: 2px solid #f0d7aa;
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(140, 82, 12, 0.08);
+      animation: popIn 0.3s ease-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .mini-cake {
+      width: 66px;
+      height: 76px;
+      border-radius: 50% 50% 46% 46%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .mini-cake.perfect {
+      background: radial-gradient(circle at 35% 30%, #ffd266, #d47a15);
+      box-shadow: inset 0 -4px 8px rgba(120, 56, 4, 0.4);
+    }
+    .mini-cake.burnt {
+      background: radial-gradient(circle at 35% 30%, #6b4326, #29180d);
+      box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.65);
+    }
+    .mini-cake.raw {
+      background: radial-gradient(circle at 35% 30%, #fffbe0, #f5e2a3);
+      box-shadow: inset 0 -4px 6px rgba(180, 140, 60, 0.25);
+    }
+    .mini-cake .ooze-blob { width: 64%; height: 54%; }
+    .mini-cake .ooze-drip { bottom: -6px; width: 8px; height: 12px; }
+    .mini-cake .paste-redbean { width: 62%; height: 52%; }
+
+    .finished-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #4a2a0b;
+      text-align: center;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+    .finished-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+    .badge-perfect { background: #fff0c2; color: #b85d00; }
+    .badge-burnt { background: #e8ddd8; color: #4d2c19; }
+    .badge-raw { background: #f5f0e1; color: #7d6b4d; }
+
+    @media (max-width: 520px) {
+      .workspace-top {
+        flex-direction: column;
+      }
+      .batter-cup-card {
+        flex-direction: row;
+        gap: 12px;
+        min-width: auto;
+      }
+      .cup-visual {
+        width: 40px;
+        height: 48px;
+        margin-bottom: 0;
+      }
+      .toolbar {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .grill {
+        padding: 12px;
+        gap: 10px;
+      }
+      .order-board {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .order-right {
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        justify-content: space-between;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🥚 雞蛋糕製作模擬器</h1>
-    <p class="desc">調整雞蛋數量、烤溫與時間，先做麵糊再烘烤出爐！</p>
+  <div class="header">
+    <h1>🥚 雞蛋糕烤盤</h1>
+    <div class="stats-bar">
+      <span>完美出爐：<strong id="perfect-count">0</strong></span>
+      <span>烤焦：<strong id="burnt-count">0</strong></span>
+      <button id="btn-refill" type="button">補滿麵糊杯</button>
+    </div>
+  </div>
 
-    <div class="controls">
-      <label>
-        雞蛋（顆）
-        <input id="eggs" type="number" min="1" max="20" value="2" />
-      </label>
-      <label>
-        烤溫（°C）
-        <input id="temp" type="number" min="120" max="250" value="180" />
-      </label>
-      <label>
-        烘烤時間（秒）
-        <input id="bakeSec" type="number" min="1" max="15" value="4" />
-      </label>
+  <!-- 客人多品項點餐區 -->
+  <div class="order-board">
+    <div class="order-left">
+      <div class="customer-avatar" id="customer-avatar">🧑</div>
+      <div class="order-info">
+        <div class="order-title" id="order-title">客人點餐：老闆，我要買下面這些！</div>
+        <div class="order-list" id="order-list"></div>
+      </div>
+    </div>
+    <div class="order-right">
+      <div class="order-score">已完成訂單：<span id="order-done-count">0</span></div>
+      <button class="btn-skip-order" id="btn-skip-order" type="button">換一位客人</button>
+    </div>
+  </div>
+
+  <!-- 麵糊量杯 + 配料工具列 -->
+  <div class="workspace-top">
+    <div class="batter-cup-card active" id="batter-cup" title="點選後可點擊烤模倒麵糊">
+      <div class="cup-visual">
+        <div class="cup-liquid" id="cup-liquid"></div>
+        <div class="cup-marks">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <div>
+        <div class="cup-label">麵糊量杯</div>
+        <div class="cup-pct" id="cup-pct">100%</div>
+      </div>
     </div>
 
-    <div class="btn-row">
-      <button id="btn-batter" type="button">1. 準備麵糊</button>
-      <button id="btn-bake" type="button">2. 開始烘烤</button>
-    </div>
+    <div class="toolbar" id="toolbar">
+      <!-- 卡士達 -->
+      <button class="tool-btn" data-tool="custard" type="button">
+        <svg viewBox="0 0 36 36">
+          <path d="M18 4 C26 4 30 12 29 20 C28 28 22 32 15 31 C8 30 5 24 7 15 C9 7 13 4 18 4 Z" fill="#ffd24d" stroke="#d49b00" stroke-width="2"/>
+          <path d="M13 11 C15 9 19 9 20 11" stroke="#fff7c2" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+        卡士達醬
+      </button>
 
-    <div class="stats">
-      <span>麵糊狀態：<strong id="status-text">尚未準備</strong></span>
-      <span>累計出爐：<strong id="total-cakes">0</strong> 顆</span>
-    </div>
+      <!-- 巧克力醬 -->
+      <button class="tool-btn" data-tool="choco" type="button">
+        <svg viewBox="0 0 36 36">
+          <path d="M18 5 C25 5 31 11 29 20 C27 28 22 32 14 31 C7 30 6 22 8 15 C10 8 13 5 18 5 Z" fill="#593018" stroke="#361a0a" stroke-width="2"/>
+          <path d="M13 12 C16 10 20 10 21 12" stroke="#9e623f" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+        巧克力醬
+      </button>
 
-    <pre id="log">等待操作中...\n</pre>
+      <!-- 起司 -->
+      <button class="tool-btn" data-tool="cheese" type="button">
+        <svg viewBox="0 0 36 36">
+          <path d="M6 16 C6 10 12 6 19 6 C27 6 31 11 30 18 C29 23 26 24 25 29 C24 32 21 32 20 28 C19 24 15 24 14 27 C13 30 10 29 10 25 C10 22 6 21 6 16 Z" fill="#ffbf24" stroke="#d48a00" stroke-width="2"/>
+          <path d="M12 12 C15 10 19 10 22 11" stroke="#fff2a6" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+        起司
+      </button>
+
+      <!-- 紅豆沙 -->
+      <button class="tool-btn" data-tool="redbean" type="button">
+        <svg viewBox="0 0 36 36">
+          <path d="M6 25 C6 15 12 10 18 10 C24 10 30 15 30 25 C30 29 6 29 6 25 Z" fill="#822929" stroke="#521515" stroke-width="2"/>
+          <path d="M12 17 Q18 13 24 17" stroke="#c47878" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle cx="15" cy="22" r="1.4" fill="#521515"/>
+          <circle cx="22" cy="21" r="1.2" fill="#521515"/>
+        </svg>
+        紅豆沙
+      </button>
+
+      <!-- 抹茶醬 -->
+      <button class="tool-btn" data-tool="matcha" type="button">
+        <svg viewBox="0 0 36 36">
+          <path d="M18 5 C25 5 31 11 29 20 C27 28 22 32 14 31 C7 30 6 22 8 15 C10 8 13 5 18 5 Z" fill="#6ba336" stroke="#3f6b18" stroke-width="2"/>
+          <path d="M13 12 C16 10 20 10 21 12" stroke="#c9eb9e" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </svg>
+        抹茶醬
+      </button>
+
+      <!-- OREO 餅乾碎（純黑可可碎，無白色內餡，份量加倍） -->
+      <button class="tool-btn" data-tool="oreo" type="button">
+        <svg viewBox="0 0 36 36">
+          <rect x="4" y="10" width="9" height="7" rx="2" fill="#232024" transform="rotate(-18 8 13)"/>
+          <rect x="15" y="6" width="8" height="7" rx="2" fill="#2f2b33" transform="rotate(22 19 9)"/>
+          <rect x="25" y="10" width="7" height="6" rx="1.5" fill="#18161a" transform="rotate(-12 28 13)"/>
+          <rect x="12" y="16" width="10" height="7" rx="2" fill="#18161a" transform="rotate(-10 17 19)"/>
+          <rect x="23" y="18" width="8" height="6" rx="1.5" fill="#2b282e" transform="rotate(32 27 21)"/>
+          <rect x="5" y="21" width="7" height="6" rx="1.5" fill="#3a363d" transform="rotate(14 8 24)"/>
+          <rect x="16" y="25" width="9" height="6" rx="1.5" fill="#232024" transform="rotate(-22 20 28)"/>
+        </svg>
+        OREO碎
+      </button>
+
+      <!-- 珍珠（份量加倍） -->
+      <button class="tool-btn" data-tool="boba" type="button">
+        <svg viewBox="0 0 36 36">
+          <circle cx="9" cy="11" r="4.5" fill="#24150d"/>
+          <circle cx="7.6" cy="9.6" r="1.2" fill="rgba(255,255,255,0.65)"/>
+          <circle cx="19" cy="9" r="4.8" fill="#2e1b11"/>
+          <circle cx="17.5" cy="7.5" r="1.3" fill="rgba(255,255,255,0.65)"/>
+          <circle cx="28" cy="13" r="4.4" fill="#1a0e08"/>
+          <circle cx="26.7" cy="11.7" r="1.2" fill="rgba(255,255,255,0.65)"/>
+          <circle cx="12" cy="21" r="4.8" fill="#2e1b11"/>
+          <circle cx="10.5" cy="19.5" r="1.3" fill="rgba(255,255,255,0.65)"/>
+          <circle cx="22" cy="21" r="5" fill="#24150d"/>
+          <circle cx="20.4" cy="19.4" r="1.3" fill="rgba(255,255,255,0.65)"/>
+          <circle cx="17" cy="29" r="4.6" fill="#1a0e08"/>
+          <circle cx="15.6" cy="27.6" r="1.2" fill="rgba(255,255,255,0.65)"/>
+        </svg>
+        珍珠
+      </button>
+
+      <!-- 翻面 / 鏟起 -->
+      <button class="tool-btn" data-tool="flip" type="button">
+        <svg viewBox="0 0 36 36">
+          <path d="M8 24 L20 12 L25 17 L13 29 Z" fill="#cfd6de" stroke="#5b6673" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="22.5" y1="14.5" x2="30" y2="7" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        翻面/鏟起
+      </button>
+    </div>
+  </div>
+
+  <!-- 6 格雞蛋糕烤盤 -->
+  <div class="grill" id="grill"></div>
+
+  <div class="toast" id="toast">拿起「麵糊量杯」點烤模倒麵糊吧！</div>
+
+  <!-- 成品展示盤 -->
+  <div class="showcase-section">
+    <div class="showcase-header">
+      <h2>🍽️ 我的成品展示盤</h2>
+      <button id="btn-clear-plate" type="button">清空盤子</button>
+    </div>
+    <div class="showcase-plate" id="showcase-plate">
+      <div class="showcase-empty">還沒出爐任何雞蛋糕喔～烤好鏟起來就會擺在這裡！</div>
+    </div>
   </div>
 
   <script>
-    const MOLD_HOLES = 8;
-    let batterReady = false;
-    let finishedCakes = 0;
+    const MOLD_COUNT = 6;
+    const BATTER_PER_POUR = 15;
+    const COVER_BATTER_PER_POUR = 10;
 
-    const logEl = document.getElementById("log");
-    const statusEl = document.getElementById("status-text");
-    const totalEl = document.getElementById("total-cakes");
+    const FILLING_KEYS = ["custard", "choco", "cheese", "redbean", "matcha", "oreo", "boba"];
+    const FILLING_NAMES = {
+      custard: "卡士達醬",
+      choco: "巧克力醬",
+      cheese: "起司",
+      redbean: "紅豆沙",
+      matcha: "抹茶醬",
+      oreo: "OREO碎",
+      boba: "珍珠"
+    };
+    const AVATARS = ["🧑", "👩", "👨", "👧", "👦", "🧓", "👩‍🦰", "👨‍🦱"];
 
-    function appendLog(message) {
-      logEl.textContent += message + "\n";
-      logEl.scrollTop = logEl.scrollHeight;
+    let currentTool = "batter";
+    let batterLevel = 100;
+    let perfectCount = 0;
+    let burntCount = 0;
+    let orderDoneCount = 0;
+    let currentOrderItems = [];
+    let finishedItems = [];
+
+    const molds = Array.from({ length: MOLD_COUNT }, (_, i) => ({
+      id: i,
+      hasBatter: false,
+      coveredBatter: false,
+      progress: 0,
+      flipped: false,
+      scooping: false,
+      fillings: [], // 每筆紀錄含 { type, seed, offsetX, offsetY }，固定圖層與隨機位置
+      el: null
+    }));
+
+    const grillEl = document.getElementById("grill");
+    const toastEl = document.getElementById("toast");
+    const perfectEl = document.getElementById("perfect-count");
+    const burntEl = document.getElementById("burnt-count");
+    const cupEl = document.getElementById("batter-cup");
+    const cupLiquidEl = document.getElementById("cup-liquid");
+    const cupPctEl = document.getElementById("cup-pct");
+    const plateEl = document.getElementById("showcase-plate");
+    const orderAvatarEl = document.getElementById("customer-avatar");
+    const orderTitleEl = document.getElementById("order-title");
+    const orderListEl = document.getElementById("order-list");
+    const orderDoneEl = document.getElementById("order-done-count");
+
+
+    function lerpColor(a, b, t) {
+      const clampT = Math.max(0, Math.min(1, t));
+      const ar = parseInt(a.slice(1, 3), 16), ag = parseInt(a.slice(3, 5), 16), ab = parseInt(a.slice(5, 7), 16);
+      const br = parseInt(b.slice(1, 3), 16), bg = parseInt(b.slice(3, 5), 16), bb = parseInt(b.slice(5, 7), 16);
+      const rr = Math.round(ar + (br - ar) * clampT);
+      const rg = Math.round(ag + (bg - ag) * clampT);
+      const rb = Math.round(ab + (bb - ab) * clampT);
+      return `rgb(${rr}, ${rg}, ${rb})`;
     }
 
-    function calculateRecipe(eggs) {
-      return {
-        "雞蛋 (顆)": eggs,
-        "低筋麵粉 (g)": Number((eggs * 50).toFixed(1)),
-        "細砂糖 (g)": Number((eggs * 35).toFixed(1)),
-        "無鹽奶油/植物油 (g)": Number((eggs * 10).toFixed(1)),
-        "鮮奶/水 (ml)": Number((eggs * 15).toFixed(1)),
-        "泡打粉 (g)": Number((eggs * 1.5).toFixed(1))
+    function getCakeGradient(progress) {
+      let c1, c2;
+      if (progress <= 35) {
+        const t = progress / 35;
+        c1 = lerpColor("#fffbe0", "#ffe68f", t);
+        c2 = lerpColor("#f5e2a3", "#e8b343", t);
+      } else if (progress <= 85) {
+        const t = (progress - 35) / 50;
+        c1 = lerpColor("#ffe68f", "#ffd266", t);
+        c2 = lerpColor("#e8b343", "#d47a15", t);
+      } else if (progress <= 125) {
+        const t = (progress - 85) / 40;
+        c1 = lerpColor("#ffd266", "#6b4326", t);
+        c2 = lerpColor("#d47a15", "#29180d", t);
+      } else {
+        c1 = "#52311a";
+        c2 = "#1f1108";
+      }
+      return `radial-gradient(circle at 35% 30%, ${c1}, ${c2})`;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+    }
+
+    function normalizeKey(fillingTypes) {
+      if (!fillingTypes || fillingTypes.length === 0) return "plain";
+      return [...new Set(fillingTypes)].sort().join("+");
+    }
+
+    function getDisplayLabel(fillingTypes) {
+      if (!fillingTypes || fillingTypes.length === 0) return "原味";
+      return [...new Set(fillingTypes)].sort().map((f) => FILLING_NAMES[f]).join("+");
+    }
+
+    // 簡易可重現隨機數
+    function seededRand(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
       };
     }
 
-    document.getElementById("btn-batter").addEventListener("click", () => {
-      const eggs = Math.max(1, parseInt(document.getElementById("eggs").value, 10) || 2);
-      const recipe = calculateRecipe(eggs);
+    function generateOrder() {
+      const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+      orderAvatarEl.textContent = avatar;
 
-      appendLog("=== 開始準備雞蛋糕麵糊 ===");
-      for (const [key, val] of Object.entries(recipe)) {
-        appendLog(`  - ${key}: ${val}`);
+      const targetTotal = 4 + Math.floor(Math.random() * 3);
+      const itemsMap = new Map();
+
+      for (let i = 0; i < targetTotal; i++) {
+        let picked = [];
+        const roll = Math.random();
+        if (roll < 0.16) {
+          picked = [];
+        } else if (roll < 0.7) {
+          picked = [FILLING_KEYS[Math.floor(Math.random() * FILLING_KEYS.length)]];
+        } else {
+          const f1 = FILLING_KEYS[Math.floor(Math.random() * FILLING_KEYS.length)];
+          let f2 = FILLING_KEYS[Math.floor(Math.random() * FILLING_KEYS.length)];
+          while (f2 === f1) {
+            f2 = FILLING_KEYS[Math.floor(Math.random() * FILLING_KEYS.length)];
+          }
+          picked = [f1, f2];
+        }
+
+        const key = normalizeKey(picked);
+        if (itemsMap.has(key)) {
+          itemsMap.get(key).qty += 1;
+        } else {
+          itemsMap.set(key, {
+            key,
+            label: getDisplayLabel(picked),
+            fillings: picked,
+            qty: 1,
+            done: 0
+          });
+        }
       }
-      appendLog("打發蛋與糖至泛白濃稠，篩入粉類與液體拌勻...");
-      appendLog("麵糊靜置 15 分鐘，完成！");
 
-      batterReady = true;
-      statusEl.textContent = "已備妥（可烘烤）";
+      currentOrderItems = Array.from(itemsMap.values());
+      renderOrder();
+    }
+
+    function renderOrder() {
+      const totalQty = currentOrderItems.reduce((sum, item) => sum + item.qty, 0);
+      const totalDone = currentOrderItems.reduce((sum, item) => sum + item.done, 0);
+      orderTitleEl.textContent = `客人點餐：老闆，我要 ${totalQty} 顆雞蛋糕（${totalDone}/${totalQty}）`;
+
+      orderListEl.innerHTML = currentOrderItems
+        .map((item) => {
+          const isDone = item.done >= item.qty;
+          return `
+            <span class="order-item ${isDone ? "done" : ""}">
+              ${isDone ? "✅" : "○"} ${item.label}
+              <span class="order-item-badge">${item.done}/${item.qty} 顆</span>
+            </span>
+          `;
+        })
+        .join("");
+    }
+
+    function checkOrderProgress(fillingTypes) {
+      const madeKey = normalizeKey(fillingTypes);
+      const match = currentOrderItems.find((item) => item.key === madeKey && item.done < item.qty);
+      if (!match) return { matched: false, completedAll: false };
+
+      match.done += 1;
+      renderOrder();
+
+      const allDone = currentOrderItems.every((item) => item.done >= item.qty);
+      return { matched: true, completedAll: allDone, itemLabel: match.label };
+    }
+
+    function updateCupUI() {
+      cupLiquidEl.style.height = `${batterLevel}%`;
+      cupPctEl.textContent = `${batterLevel}%`;
+    }
+
+    function selectTool(toolName) {
+      currentTool = toolName;
+      cupEl.classList.toggle("active", toolName === "batter");
+      document.querySelectorAll(".tool-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tool === toolName);
+      });
+    }
+
+    cupEl.addEventListener("click", () => selectTool("batter"));
+
+    document.querySelectorAll(".tool-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectTool(btn.dataset.tool));
     });
 
-    document.getElementById("btn-bake").addEventListener("click", () => {
-      if (!batterReady) {
-        appendLog("⚠️ 錯誤：請先點選「1. 準備麵糊」再烘烤！");
+    document.getElementById("btn-refill").addEventListener("click", () => {
+      batterLevel = 100;
+      updateCupUI();
+      showToast("🥣 麵糊量杯已經補滿 100% 囉！");
+    });
+
+    document.getElementById("btn-skip-order").addEventListener("click", () => {
+      generateOrder();
+      showToast("換了一位新客人點餐囉！");
+    });
+
+    document.getElementById("btn-clear-plate").addEventListener("click", () => {
+      finishedItems = [];
+      renderShowcase();
+      showToast("盤子清空了，可以繼續烤新一批雞蛋糕！");
+    });
+
+    // 繪製多圖層餡料（OREO 碎與珍珠份量加倍）
+    function buildFillingsHTML(fillings, isMini = false) {
+      return fillings
+        .map((entry, idx) => {
+          const item = entry.type;
+          const rand = seededRand(entry.seed || (idx + 1) * 97);
+          const zIndex = idx + 1;
+          const scale = Math.max(0.78, 1 - idx * 0.07);
+          const tx = (entry.offsetX || 0) * (isMini ? 0.55 : 1);
+          const ty = (entry.offsetY || 0) * (isMini ? 0.55 : 1);
+          const layerTransform = `transform: translate(${tx}px, ${ty}px) scale(${scale}); z-index: ${zIndex};`;
+
+          let inner = "";
+          if (item === "custard") {
+            inner = `<div class="ooze-blob ooze-custard"><div class="ooze-drip"></div><div class="ooze-drip"></div></div>`;
+          } else if (item === "choco") {
+            inner = `<div class="ooze-blob ooze-choco"><div class="ooze-drip"></div><div class="ooze-drip"></div></div>`;
+          } else if (item === "cheese") {
+            inner = `<div class="ooze-blob ooze-cheese"><div class="ooze-drip"></div><div class="ooze-drip"></div></div>`;
+          } else if (item === "matcha") {
+            inner = `<div class="ooze-blob ooze-matcha"><div class="ooze-drip"></div><div class="ooze-drip"></div></div>`;
+          } else if (item === "redbean") {
+            inner = `<div class="paste-redbean"></div>`;
+          } else if (item === "oreo") {
+            const shades = ["#18161a", "#232024", "#2e2a33", "#1f1d21", "#35313b"];
+            const count = isMini ? 10 : 15;
+            let crumbs = "";
+            for (let i = 0; i < count; i++) {
+              const left = 4 + rand() * 82;
+              const top = 4 + rand() * 80;
+              const w = (isMini ? 5.5 : 8) + rand() * (isMini ? 4.5 : 8.5);
+              const h = (isMini ? 4.5 : 6.5) + rand() * (isMini ? 3.5 : 6.5);
+              const rot = Math.floor(rand() * 140 - 70);
+              const color = shades[Math.floor(rand() * shades.length)];
+              crumbs += `<span class="oreo-crumb" style="left:${left}%; top:${top}%; width:${w}px; height:${h}px; background:${color}; transform: rotate(${rot}deg);"></span>`;
+            }
+            inner = `<div class="scatter-layer">${crumbs}</div>`;
+          } else if (item === "boba") {
+            const count = isMini ? 9 : 13;
+            let pearls = "";
+            for (let i = 0; i < count; i++) {
+              const left = 5 + rand() * 80;
+              const top = 5 + rand() * 78;
+              const size = (isMini ? 8 : 12) + rand() * (isMini ? 3 : 4.5);
+              pearls += `<span class="boba-pearl" style="left:${left}%; top:${top}%; width:${size}px; height:${size}px;"></span>`;
+            }
+            inner = `<div class="scatter-layer">${pearls}</div>`;
+          }
+
+          return `<div class="filling-stack-item" style="${layerTransform}">${inner}</div>`;
+        })
+        .join("");
+    }
+
+    function renderShowcase() {
+      if (finishedItems.length === 0) {
+        plateEl.innerHTML = `<div class="showcase-empty">還沒出爐任何雞蛋糕喔～烤好鏟起來就會擺在這裡！</div>`;
         return;
       }
 
-      const tempC = parseInt(document.getElementById("temp").value, 10) || 180;
-      const bakeSec = parseInt(document.getElementById("bakeSec").value, 10) || 4;
+      plateEl.innerHTML = finishedItems
+        .map((item) => {
+          const badgeClass =
+            item.status === "perfect"
+              ? "badge-perfect"
+              : item.status === "burnt"
+              ? "badge-burnt"
+              : "badge-raw";
+          const badgeText =
+            item.status === "perfect"
+              ? "✨ 完美金黃"
+              : item.status === "burnt"
+              ? "🔥 烤焦"
+              : "⏳ 沒熟";
 
-      appendLog(`\n預熱烤模至 ${tempC}°C，填入 ${MOLD_HOLES} 個烤模烘烤中...`);
+          return `
+            <div class="finished-card">
+              <div class="mini-cake ${item.status}"></div>
+              <div class="finished-title">${item.name}</div>
+              <span class="finished-badge ${badgeClass}">${badgeText}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
 
-      const burnRisk = (tempC - 180) * 0.02 + Math.max(0, bakeSec - 4) * 0.15;
-      if (Math.random() < Math.max(0.05, burnRisk)) {
-        appendLog("😅 火候稍微過頭，邊緣有點烤焦了，但內部還是鬆軟！");
-      } else {
-        appendLog("🎉 表面金黃澎潤、外酥內軟的雞蛋糕出爐！");
+    // 建立 6 個烤模 DOM
+    molds.forEach((mold) => {
+      const div = document.createElement("div");
+      div.className = "mold";
+      div.innerHTML = `
+        <div class="pour-stream"></div>
+        <span class="mold-label">點我倒麵糊</span>
+        <div class="cake-body stage-raw">
+          <div class="filling-layer"></div>
+          <div class="batter-cover"></div>
+        </div>
+        <div class="face-hint"></div>
+        <div class="progress-ring"></div>
+      `;
+      div.addEventListener("click", () => handleMoldClick(mold));
+      mold.el = div;
+      grillEl.appendChild(div);
+    });
+
+    function triggerPourAnim(mold) {
+      const stream = mold.el.querySelector(".pour-stream");
+      stream.classList.remove("pouring");
+      void stream.offsetWidth;
+      stream.classList.add("pouring");
+    }
+
+    function handleMoldClick(mold) {
+      if (mold.scooping) return;
+      if (currentTool === "batter") {
+        // 第一次倒麵糊
+        if (!mold.hasBatter) {
+          if (batterLevel < BATTER_PER_POUR) {
+            showToast("麵糊量杯不夠了！請點右上角「補滿麵糊杯」。");
+            return;
+          }
+          batterLevel -= BATTER_PER_POUR;
+          updateCupUI();
+          triggerPourAnim(mold);
+
+          mold.hasBatter = true;
+          mold.coveredBatter = false;
+          mold.progress = 0;
+          mold.flipped = false;
+          mold.fillings = [];
+          renderMold(mold);
+          showToast("🥣 倒入第一層麵糊！趁還沒熟快加餡料吧！");
+          return;
+        }
+
+        // 加餡料後補倒第二層麵糊
+        if (mold.fillings.length > 0 && !mold.coveredBatter) {
+          if (batterLevel < COVER_BATTER_PER_POUR) {
+            showToast("麵糊量杯不夠鋪上層了！請點右上角「補滿麵糊杯」。");
+            return;
+          }
+          batterLevel -= COVER_BATTER_PER_POUR;
+          updateCupUI();
+          triggerPourAnim(mold);
+
+          mold.coveredBatter = true;
+          renderMold(mold);
+          showToast("✨ 已再鋪上一層麵糊包住餡料！可以準備翻面囉～");
+          return;
+        }
+
+        showToast("這格已經倒好麵糊囉！");
+        return;
       }
 
-      finishedCakes += MOLD_HOLES;
-      batterReady = false;
-      statusEl.textContent = "需重新備料";
-      totalEl.textContent = String(finishedCakes);
-      appendLog(`本次產出 ${MOLD_HOLES} 顆，累計完成 ${finishedCakes} 顆。`);
-    });
+      if (currentTool === "flip") {
+        if (!mold.hasBatter) {
+          showToast("空烤模沒辦法翻面喔，先倒麵糊吧！");
+          return;
+        }
+        if (mold.fillings.length > 0 && !mold.coveredBatter) {
+          showToast("⚠️ 加上餡料後要先用「麵糊量杯」再鋪一次麵糊，才能翻面喔！");
+          return;
+        }
+        if (mold.progress < 35) {
+          showToast("還沒定型，再烤一下下才能翻面！");
+          return;
+        }
+        if (!mold.flipped) {
+          mold.flipped = true;
+          const body = mold.el.querySelector(".cake-body");
+          body.classList.remove("flipping");
+          void body.offsetWidth;
+          body.classList.add("flipping");
+          showToast("🔄 翻面完成！內餡已經完全包覆在裡面囉～");
+          renderMold(mold);
+        } else {
+          harvestCake(mold);
+        }
+        return;
+      }
+
+      // 加餡料
+      if (!mold.hasBatter) {
+        showToast("要先倒麵糊，配料才放得進去喔！");
+        return;
+      }
+      if (mold.coveredBatter) {
+        showToast("已經鋪上層麵糊封口了，準備翻面烘烤吧！");
+        return;
+      }
+      if (mold.progress >= 90) {
+        showToast("已經快烤熟定型了，先翻面或鏟起來吧～");
+        return;
+      }
+      if (mold.fillings.length >= 3) {
+        showToast("餡料已經爆滿了，最多加 3 層配料喔！");
+        return;
+      }
+
+      const layerIndex = mold.fillings.length;
+      const offsets = [
+        { x: -3, y: -2 },
+        { x: 6, y: 5 },
+        { x: -6, y: 7 }
+      ];
+      const off = offsets[layerIndex % offsets.length];
+      mold.fillings.push({
+        type: currentTool,
+        seed: Math.floor(Math.random() * 100000) + 1,
+        offsetX: off.x,
+        offsetY: off.y
+      });
+
+      showToast(`加上第 ${mold.fillings.length} 層 ${FILLING_NAMES[currentTool]}！記得再用「麵糊量杯」鋪一層麵糊喔～`);
+      renderMold(mold);
+    }
+
+    function harvestCake(mold) {
+      const body = mold.el.querySelector(".cake-body");
+      const fillingTypes = mold.fillings.map((f) => f.type);
+      const fillingText = fillingTypes.length
+        ? fillingTypes.map((f) => FILLING_NAMES[f]).join("+")
+        : "原味";
+      const snapProgress = mold.progress;
+      const snapFillings = mold.fillings.map((f) => ({ ...f }));
+
+      let status = "raw";
+      if (snapProgress >= 125) {
+        status = "burnt";
+        burntCount++;
+        burntEl.textContent = String(burntCount);
+        showToast(`😢 哎呀！${fillingText}雞蛋糕烤焦了，已放到下方盤子！`);
+      } else if (snapProgress >= 70) {
+        status = "perfect";
+        perfectCount++;
+        perfectEl.textContent = String(perfectCount);
+
+        const result = checkOrderProgress(fillingTypes);
+        if (result.matched) {
+          if (result.completedAll) {
+            orderDoneCount++;
+            orderDoneEl.textContent = String(orderDoneCount);
+            showToast(`🎉 太強了！這位客人的所有雞蛋糕全部完成！換下一位客人～`);
+            setTimeout(generateOrder, 900);
+          } else {
+            showToast(`✅ 客人點餐進度 +1！已做好一顆「${result.itemLabel}」雞蛋糕！`);
+          }
+        } else {
+          showToast(`🎉 完美出爐！香噴噴的「${fillingText}雞蛋糕」已擺到展示盤！`);
+        }
+      } else {
+        status = "raw";
+        showToast(`😅 「${fillingText}雞蛋糕」還沒熟，先放到下方盤子～`);
+      }
+
+      finishedItems.unshift({
+        name: fillingText,
+        fillings: snapFillings,
+        status
+      });
+      renderShowcase();
+
+      mold.hasBatter = false;
+      mold.coveredBatter = false;
+      mold.progress = 0;
+      mold.flipped = false;
+      mold.scooping = false;
+      mold.fillings = [];
+      body.classList.remove("flipping", "is-flipped");
+      body.style.background = "";
+      renderMold(mold);
+    }
+
+    function renderMold(mold) {
+      const label = mold.el.querySelector(".mold-label");
+      const body = mold.el.querySelector(".cake-body");
+      const layer = mold.el.querySelector(".filling-layer");
+      const hint = mold.el.querySelector(".face-hint");
+      const ring = mold.el.querySelector(".progress-ring");
+
+      if (!mold.hasBatter) {
+        mold.el.classList.remove("has-batter");
+        label.style.display = "block";
+        ring.style.width = "0%";
+        layer.innerHTML = "";
+        layer.dataset.sig = "";
+        body.classList.remove("has-cover", "is-flipped");
+        return;
+      }
+
+      mold.el.classList.add("has-batter");
+      label.style.display = "none";
+
+      const signature = mold.fillings.map((f) => `${f.type}_${f.seed}`).join(",");
+      if (layer.dataset.sig !== signature) {
+        layer.dataset.sig = signature;
+        layer.innerHTML = buildFillingsHTML(mold.fillings, false);
+      }
+
+      body.classList.toggle("has-cover", mold.coveredBatter);
+      body.classList.toggle("is-flipped", mold.flipped);
+
+      body.classList.remove("stage-raw", "stage-half", "stage-perfect", "stage-burnt");
+      const needsCover = mold.fillings.length > 0 && !mold.coveredBatter;
+
+      if (mold.progress >= 125) {
+        body.classList.add("stage-burnt");
+        hint.textContent = "焦掉了！鏟起";
+        ring.style.backgroundColor = "#3d2415";
+      } else if (mold.progress >= 70) {
+        body.classList.add("stage-perfect");
+        if (needsCover) {
+          hint.textContent = "請再鋪麵糊";
+        } else {
+          hint.textContent = mold.flipped ? "金黃！快鏟起" : "熟了！快翻面";
+        }
+        ring.style.backgroundColor = "#fb8500";
+      } else if (mold.progress >= 35) {
+        body.classList.add("stage-half");
+        if (needsCover) {
+          hint.textContent = "請再鋪麵糊";
+        } else {
+          hint.textContent = mold.flipped ? "烘烤中..." : "可翻面";
+        }
+        ring.style.backgroundColor = "#ffb703";
+      } else {
+        body.classList.add("stage-raw");
+        hint.textContent = needsCover ? "請再鋪麵糊" : "可加配料";
+        ring.style.backgroundColor = "#ffe066";
+      }
+
+      body.style.background = getCakeGradient(mold.progress);
+
+      const pct = Math.min(100, (mold.progress / 125) * 100);
+      ring.style.width = `${pct}%`;
+    }
+
+    // 初始化第一位客人
+    generateOrder();
+
+    // 烘烤計時器
+    setInterval(() => {
+      molds.forEach((mold) => {
+        if (mold.hasBatter && mold.progress < 135) {
+          mold.progress += mold.flipped ? 1.15 : 0.9;
+          renderMold(mold);
+        }
+      });
+    }, 300);
   </script>
 </body>
 </html>
