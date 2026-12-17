@@ -1,1 +1,65 @@
-good morning
+import random
+import time
+
+
+class EggCakeMaker:
+    def __init__(self, eggs: int = 2, mold_holes: int = 8):
+        self.eggs = eggs
+        self.mold_holes = mold_holes
+        self.batter_ready = False
+        self.finished_cakes = 0
+
+    def calculate_recipe(self) -> dict[str, float]:
+        """依雞蛋顆數換算基礎配方（每 1 顆蛋約搭配 50g 低筋麵粉、35g 糖、15g 牛奶/油）"""
+        return {
+            "雞蛋 (顆)": float(self.eggs),
+            "低筋麵粉 (g)": round(self.eggs * 50, 1),
+            "細砂糖 (g)": round(self.eggs * 35, 1),
+            "無鹽奶油或植物油 (g)": round(self.eggs * 10, 1),
+            "鮮奶或水 (ml)": round(self.eggs * 15, 1),
+            "泡打粉 (g)": round(self.eggs * 1.5, 1),
+        }
+
+    def prepare_batter(self, whip_seconds: int = 3, rest_minutes: int = 15) -> None:
+        recipe = self.calculate_recipe()
+        print("🥣 開始準備雞蛋糕麵糊，食材清單如下：")
+        for item, amount in recipe.items():
+            print(f"  - {item}: {amount}")
+
+        print("\n🥚 正在將蛋與糖打發至泛白濃稠...")
+        for step in range(1, whip_seconds + 1):
+            print(f"  打發中... {step}/{whip_seconds} 秒")
+            time.sleep(0.3)
+
+        print("🌾 篩入低筋麵粉與泡打粉，拌入融化奶油與牛奶，攪拌至無顆粒...")
+        print(f"🧊 麵糊冷藏靜置 {rest_minutes} 分鐘（模擬消泡與筋性放鬆）...")
+        self.batter_ready = True
+        print("✅ 麵糊完成！\n")
+
+    def bake(self, temp_c: int = 180, bake_time_sec: int = 4) -> None:
+        if not self.batter_ready:
+            raise RuntimeError("請先呼叫 prepare_batter() 準備麵糊！")
+
+        print(f"🔥 預熱雞蛋糕烤模至 {temp_c}°C，刷上一層薄油...")
+        time.sleep(0.3)
+        print(f"🫗 填入 {self.mold_holes} 個烤模（約 7～8 分滿），開始烘烤...")
+
+        for sec in range(1, bake_time_sec + 1):
+            print(f"  烘烤中... 第 {sec}/{bake_time_sec} 階段（香氣飄散中～）")
+            time.sleep(0.3)
+
+        # 模擬火候與時間對成品的影響
+        burn_risk = (temp_c - 180) * 0.02 + max(0, bake_time_sec - 4) * 0.15
+        if random.random() < max(0.05, burn_risk):
+            print("😅 哎呀！火候稍微過頭，邊緣有點烤焦了，但內部還是鬆軟的！")
+        else:
+            print("🎉 叮咚！表面金黃澎潤、外酥內軟的古早味雞蛋糕出爐！")
+
+        self.finished_cakes += self.mold_holes
+        print(f"📦 本次產出 {self.mold_holes} 顆，累積完成 {self.finished_cakes} 顆雞蛋糕。\n")
+
+
+if __name__ == "__main__":
+    maker = EggCakeMaker(eggs=2, mold_holes=8)
+    maker.prepare_batter(whip_seconds=3, rest_minutes=15)
+    maker.bake(temp_c=180, bake_time_sec=4)
