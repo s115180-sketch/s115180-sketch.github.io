@@ -1,65 +1,204 @@
-import random
-import time
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雞蛋糕製作模擬器</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: #fff8eb;
+      color: #3b2614;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: #ffffff;
+      border: 2px solid #f3d299;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(140, 92, 28, 0.08);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      color: #b85d00;
+    }
+    p.desc {
+      margin: 0 0 20px;
+      font-size: 0.95rem;
+      color: #6e4f32;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.85rem;
+      font-weight: 600;
+      gap: 6px;
+    }
+    input {
+      padding: 8px 10px;
+      border: 1.5px solid #e2be82;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    button {
+      flex: 1;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    #btn-batter {
+      background: #ffb703;
+      color: #2b1a06;
+    }
+    #btn-bake {
+      background: #fb8500;
+      color: #ffffff;
+    }
+    .stats {
+      background: #fff3dc;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    pre#log {
+      background: #231910;
+      color: #ffe8b8;
+      padding: 14px;
+      border-radius: 10px;
+      min-height: 150px;
+      max-height: 240px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 0;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🥚 雞蛋糕製作模擬器</h1>
+    <p class="desc">調整雞蛋數量、烤溫與時間，先做麵糊再烘烤出爐！</p>
 
+    <div class="controls">
+      <label>
+        雞蛋（顆）
+        <input id="eggs" type="number" min="1" max="20" value="2" />
+      </label>
+      <label>
+        烤溫（°C）
+        <input id="temp" type="number" min="120" max="250" value="180" />
+      </label>
+      <label>
+        烘烤時間（秒）
+        <input id="bakeSec" type="number" min="1" max="15" value="4" />
+      </label>
+    </div>
 
-class EggCakeMaker:
-    def __init__(self, eggs: int = 2, mold_holes: int = 8):
-        self.eggs = eggs
-        self.mold_holes = mold_holes
-        self.batter_ready = False
-        self.finished_cakes = 0
+    <div class="btn-row">
+      <button id="btn-batter" type="button">1. 準備麵糊</button>
+      <button id="btn-bake" type="button">2. 開始烘烤</button>
+    </div>
 
-    def calculate_recipe(self) -> dict[str, float]:
-        """依雞蛋顆數換算基礎配方（每 1 顆蛋約搭配 50g 低筋麵粉、35g 糖、15g 牛奶/油）"""
-        return {
-            "雞蛋 (顆)": float(self.eggs),
-            "低筋麵粉 (g)": round(self.eggs * 50, 1),
-            "細砂糖 (g)": round(self.eggs * 35, 1),
-            "無鹽奶油或植物油 (g)": round(self.eggs * 10, 1),
-            "鮮奶或水 (ml)": round(self.eggs * 15, 1),
-            "泡打粉 (g)": round(self.eggs * 1.5, 1),
-        }
+    <div class="stats">
+      <span>麵糊狀態：<strong id="status-text">尚未準備</strong></span>
+      <span>累計出爐：<strong id="total-cakes">0</strong> 顆</span>
+    </div>
 
-    def prepare_batter(self, whip_seconds: int = 3, rest_minutes: int = 15) -> None:
-        recipe = self.calculate_recipe()
-        print("🥣 開始準備雞蛋糕麵糊，食材清單如下：")
-        for item, amount in recipe.items():
-            print(f"  - {item}: {amount}")
+    <pre id="log">等待操作中...\n</pre>
+  </div>
 
-        print("\n🥚 正在將蛋與糖打發至泛白濃稠...")
-        for step in range(1, whip_seconds + 1):
-            print(f"  打發中... {step}/{whip_seconds} 秒")
-            time.sleep(0.3)
+  <script>
+    const MOLD_HOLES = 8;
+    let batterReady = false;
+    let finishedCakes = 0;
 
-        print("🌾 篩入低筋麵粉與泡打粉，拌入融化奶油與牛奶，攪拌至無顆粒...")
-        print(f"🧊 麵糊冷藏靜置 {rest_minutes} 分鐘（模擬消泡與筋性放鬆）...")
-        self.batter_ready = True
-        print("✅ 麵糊完成！\n")
+    const logEl = document.getElementById("log");
+    const statusEl = document.getElementById("status-text");
+    const totalEl = document.getElementById("total-cakes");
 
-    def bake(self, temp_c: int = 180, bake_time_sec: int = 4) -> None:
-        if not self.batter_ready:
-            raise RuntimeError("請先呼叫 prepare_batter() 準備麵糊！")
+    function appendLog(message) {
+      logEl.textContent += message + "\n";
+      logEl.scrollTop = logEl.scrollHeight;
+    }
 
-        print(f"🔥 預熱雞蛋糕烤模至 {temp_c}°C，刷上一層薄油...")
-        time.sleep(0.3)
-        print(f"🫗 填入 {self.mold_holes} 個烤模（約 7～8 分滿），開始烘烤...")
+    function calculateRecipe(eggs) {
+      return {
+        "雞蛋 (顆)": eggs,
+        "低筋麵粉 (g)": Number((eggs * 50).toFixed(1)),
+        "細砂糖 (g)": Number((eggs * 35).toFixed(1)),
+        "無鹽奶油/植物油 (g)": Number((eggs * 10).toFixed(1)),
+        "鮮奶/水 (ml)": Number((eggs * 15).toFixed(1)),
+        "泡打粉 (g)": Number((eggs * 1.5).toFixed(1))
+      };
+    }
 
-        for sec in range(1, bake_time_sec + 1):
-            print(f"  烘烤中... 第 {sec}/{bake_time_sec} 階段（香氣飄散中～）")
-            time.sleep(0.3)
+    document.getElementById("btn-batter").addEventListener("click", () => {
+      const eggs = Math.max(1, parseInt(document.getElementById("eggs").value, 10) || 2);
+      const recipe = calculateRecipe(eggs);
 
-        # 模擬火候與時間對成品的影響
-        burn_risk = (temp_c - 180) * 0.02 + max(0, bake_time_sec - 4) * 0.15
-        if random.random() < max(0.05, burn_risk):
-            print("😅 哎呀！火候稍微過頭，邊緣有點烤焦了，但內部還是鬆軟的！")
-        else:
-            print("🎉 叮咚！表面金黃澎潤、外酥內軟的古早味雞蛋糕出爐！")
+      appendLog("=== 開始準備雞蛋糕麵糊 ===");
+      for (const [key, val] of Object.entries(recipe)) {
+        appendLog(`  - ${key}: ${val}`);
+      }
+      appendLog("打發蛋與糖至泛白濃稠，篩入粉類與液體拌勻...");
+      appendLog("麵糊靜置 15 分鐘，完成！");
 
-        self.finished_cakes += self.mold_holes
-        print(f"📦 本次產出 {self.mold_holes} 顆，累積完成 {self.finished_cakes} 顆雞蛋糕。\n")
+      batterReady = true;
+      statusEl.textContent = "已備妥（可烘烤）";
+    });
 
+    document.getElementById("btn-bake").addEventListener("click", () => {
+      if (!batterReady) {
+        appendLog("⚠️ 錯誤：請先點選「1. 準備麵糊」再烘烤！");
+        return;
+      }
 
-if __name__ == "__main__":
-    maker = EggCakeMaker(eggs=2, mold_holes=8)
-    maker.prepare_batter(whip_seconds=3, rest_minutes=15)
-    maker.bake(temp_c=180, bake_time_sec=4)
+      const tempC = parseInt(document.getElementById("temp").value, 10) || 180;
+      const bakeSec = parseInt(document.getElementById("bakeSec").value, 10) || 4;
+
+      appendLog(`\n預熱烤模至 ${tempC}°C，填入 ${MOLD_HOLES} 個烤模烘烤中...`);
+
+      const burnRisk = (tempC - 180) * 0.02 + Math.max(0, bakeSec - 4) * 0.15;
+      if (Math.random() < Math.max(0.05, burnRisk)) {
+        appendLog("😅 火候稍微過頭，邊緣有點烤焦了，但內部還是鬆軟！");
+      } else {
+        appendLog("🎉 表面金黃澎潤、外酥內軟的雞蛋糕出爐！");
+      }
+
+      finishedCakes += MOLD_HOLES;
+      batterReady = false;
+      statusEl.textContent = "需重新備料";
+      totalEl.textContent = String(finishedCakes);
+      appendLog(`本次產出 ${MOLD_HOLES} 顆，累計完成 ${finishedCakes} 顆。`);
+    });
+  </script>
+</body>
+</html>
